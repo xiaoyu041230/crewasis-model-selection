@@ -1,0 +1,7 @@
+# Raw data, papers and internal specs stay out of git
+data/*
+!data/README.md
+*.csv
+*.pdf
+*.docx
+.DS_Store
