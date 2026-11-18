@@ -1,19 +1,19 @@
 # Proxy event list: market-entry and big-ad events with public lift figures
 
-**Status: PROXY, NOT FOR MODEL SELECTION.** Outcomes are app-download or rank changes, not purchases within 14 days per delivered exposure. Use only to sanity-check whether a pipeline ranks events sensibly. Real selection still needs the data in `minimum-data-request.md`.
+**Status: PROXY, NOT FOR MODEL SELECTION.** Outcomes are app-download or rank changes, not purchases within 14 days per delivered exposure.
 
-Updated 2026-11-17 (v2). Machine-readable copy with launch-time notes: `proxy-event-list.csv`.
+Updated 2026-11-18 (v3): 86 events (33 from v2, 53 added by four parallel research passes). Machine-readable copy: `proxy-event-list.csv`.
 
-- **Check = Read**: I opened the source page and took the numbers from it. **Snippet**: numbers come from search summaries only (several outlets agree).
-- 33 events, 4 labeled miss or flat, 31 read from source. Misses are still too few (12%): the list is hit-heavy because brands and analysts publish wins.
+- **Check = Read**: the source page was opened and the number taken from it. **Snippet**: search summary only (4 rows).
+- Labels: 61 hit, 19 miss, 5 flat, 1 unknown. Only rows meeting `proxy-protocol.md` section 1 enter the primary analysis; the rest are kept for transparency.
 
 ## Caveats that apply to every row
-- Baselines differ (prior day, prior week, 30 days before, month over month, vs a mid-January week). Compare only within one baseline type.
-- Sensor Tower, Apptopia and Appfigures figures are third-party estimates, mostly percentages with no absolute counts.
+- Baselines differ (prior day, prior week, 30 days before, month over month, peer apps, absolute counts, year over year, rank). Only four baseline types are comparable.
+- Third-party estimates (Sensor Tower, Apptopia, Appfigures); mostly percentages without absolute counts.
+- **Many rows are not ad effects.** Live-sport broadcasters (Paramount+, Peacock, Fox Sports, YouTube TV, Fubo), viral launches (Bluesky, Pop Mart) and launch decay (Clubhouse, BeReal, Sora, Quibi, Truth Social) are demand or fade, not ad-driven lift. Their notes say so.
 - Rows are events (brand x market x date), not the spec's concept x segment x channel x window unit.
-- Post-event spend is NOT a launch-time input (for example Pluto TV's +363% post-game spend). Only facts dated before the event may feed a model.
-- Weak baselines inflate lifts. Crypto exchanges' downloads fell in the week before the 2022 game, so the prior-week lifts are overstated. Claude's downloads were already rising from a teaser before the 2026 game (about 62K/day to about 116K/day).
-- Robinhood 2021 is confounded by GameStop news.
+- Post-event spend, ranks and lifts are never launch-time inputs.
+- Weak baselines inflate lifts (crypto 2022 prior week; Claude's pre-game teaser).
 
 ## Events
 | # | Brand | Category | Event | Window | Mkt | Outcome | Value | Baseline | Label | Source | Check |
@@ -51,19 +51,67 @@ Updated 2026-11-17 (v2). Machine-readable copy with launch-time notes: `proxy-ev
 | 31 | Robinhood | trading app | super_bowl_ad | 2021-02-07 | US | installs | +113% | prior_day (assumed) | hit | [Sensor Tower via Marketing Dive](https://www.marketingdive.com/news/how-some-super-bowl-lv-advertisers-scored-on-mobile/594800/) | Read |
 | 32 | DraftKings | sports betting | super_bowl_ad | 2023-02 | US | new installs | +283% | prior_week | hit | [Sensor Tower Monday Mobile Memo 2023-02-21](https://sensortower.com/blog/monday-mobile-memo-2023-02-21) | Read |
 | 33 | FanDuel | sports betting | super_bowl_ad | 2023-02 | US | new installs | +176% | prior_week | hit | [Sensor Tower Monday Mobile Memo 2023-02-21](https://sensortower.com/blog/monday-mobile-memo-2023-02-21) | Read |
+| 34 | Perplexity | AI assistant | social_promo_game | 2025-02-09 | US | daily downloads (Appfigures est.) | about +50% (45K vs 30K/day) | prior_week | hit | [TechCrunch](https://techcrunch.com/2025/02/10/perplexitys-super-bowl-tweet-increased-app-installs-by-50) | Read |
+| 35 | ChatGPT (OpenAI) | AI assistant | super_bowl_ad | 2025-02-09 | US | downloads | no significant increase (no figure) | other | flat | [TechCrunch](https://techcrunch.com/2025/02/10/perplexitys-super-bowl-tweet-increased-app-installs-by-50) | Read |
+| 36 | Gemini (Google) | AI assistant | super_bowl_ad | 2025-02-09 | US | downloads | no significant increase (no figure) | other | flat | [TechCrunch](https://techcrunch.com/2025/02/10/perplexitys-super-bowl-tweet-increased-app-installs-by-50) | Read |
+| 37 | Paramount+ | streaming | super_bowl_ad | 2024-02-05 | US | weekly downloads | +141% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/paramount-bets-big-on-super-bowl-lviii) | Read |
+| 38 | YouTube TV | streaming | super_bowl_ad | 2024-02-05 | US | weekly downloads | +87% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/paramount-bets-big-on-super-bowl-lviii) | Read |
+| 39 | Fubo | streaming | super_bowl_ad | 2024-02-05 | US | weekly downloads | +32% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/paramount-bets-big-on-super-bowl-lviii) | Read |
+| 40 | DraftKings | sports betting | super_bowl_ad | 2024-02-05 | US | new installs | +384% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/super-bowl-fever-driving-growth-in-the-sports-betting-market) | Read |
+| 41 | FanDuel | sports betting | super_bowl_ad | 2024-02-05 | US | new installs | +196% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/super-bowl-fever-driving-growth-in-the-sports-betting-market) | Read |
+| 42 | BetMGM | sports betting | super_bowl_ad | 2024-02-05 | US | new installs | +164% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/super-bowl-fever-driving-growth-in-the-sports-betting-market) | Read |
+| 43 | Bet365 | sports betting | super_bowl_ad | 2024-02-05 | US | new installs | +134% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/super-bowl-fever-driving-growth-in-the-sports-betting-market) | Read |
+| 44 | NBC Sports app | sports media | olympics_ad | 2021-07 | US | app installs | +311% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/top-olympics-advertisers-across-digital-channels) | Read |
+| 45 | Peacock | streaming | olympics_ad | 2021-07-19 | US | app installs | +23% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/top-olympics-advertisers-across-digital-channels) | Read |
+| 46 | Official Olympic Games app | sports media | olympics_event | 2024-07-26 | Global | new downloads | nearly 11M vs about 3.3M in 2021 | other | hit | [Appfigures](https://appfigures.com/resources/insights/20240802?f=1) | Read |
+| 47 | Peacock | streaming | olympics_event | 2026-02-06 | US | daily downloads | about 44K to nearly 200K per day (about 5x) | other | hit | [Appfigures](https://appfigures.com/resources/insights/peacock-100m-downloads-winter-olympics-streaming-revenue/amp) | Read |
+| 48 | Fox Sports app | sports media | euro_2024_event | 2024-06-14 | US | app downloads | >+300% | prior_day | hit | [Sensor Tower blog](https://sensortower.com/blog/a-summer-of-sports-how-mobile-and-digital-leverage-the-biggest-sports-events-of-the-year) | Read |
+| 49 | fuboTV | streaming | world_cup_event | 2018-06-14 | US | weekly installs | +713% | other | hit | [Sensor Tower blog](https://sensortower.com/blog/world-cup-streaming-app-downloads) | Read |
+| 50 | Hulu | streaming | world_cup_event | 2018-06-14 | US | weekly installs | +18% | other | flat | [Sensor Tower blog](https://sensortower.com/blog/world-cup-streaming-app-downloads) | Read |
+| 51 | Peacock | streaming | tv_event_ad | 2024-09-05 | US | app downloads | +389% | prior_week | hit | [Sensor Tower blog](https://sensortower.com/blog/monday-mobile-memo-2024-09-16) | Read |
+| 52 | Netflix | streaming | tv_event | 2024-11-15 | US | app downloads | +133% | other | hit | [Sensor Tower blog](https://sensortower.com/blog/monday-mobile-memo-2024-11-25) | Read |
+| 53 | Netflix | streaming | tv_event | 2024-12-24 | Global | new downloads | about 2.6M over 3 days (more than 2x typical) | other | hit | [Appfigures](https://appfigures.com/resources/insights/20241227?f=5) | Read |
+| 54 | Best Buy | retail | holiday_campaign | 2024-10-01 | US | app downloads | +84% | other | hit | [Sensor Tower blog](https://sensortower.com/blog/black-friday-ad-recap) | Read |
+| 55 | Sephora | retail | holiday_campaign | 2024-10-01 | US | app downloads | +37% | other | hit | [Sensor Tower blog](https://sensortower.com/blog/black-friday-ad-recap) | Read |
+| 56 | Target | retail | holiday_campaign | 2024-10-01 | US | app downloads | +29% | other | hit | [Sensor Tower blog](https://sensortower.com/blog/black-friday-ad-recap) | Read |
+| 57 | Temu | shopping marketplace | holiday_campaign | 2024-10-01 | US | app downloads | -42% | other | miss | [Sensor Tower blog](https://sensortower.com/blog/black-friday-ad-recap) | Read |
+| 58 | US retail app cohort | retail | black_friday | 2024-11-28 | US | app downloads | -30% / -30% / -12% | other | miss | [Sensor Tower blog](https://sensortower.com/blog/black-friday-us-retailers-may-get-coal-this-holiday-season) | Read |
+| 59 | Amazon | retail | black_friday | 2023-11 | US | monthly app downloads | 1.8M, -27% | other | miss | [Appfigures](https://appfigures.com/resources/insights/20231201?f=3) | Read |
+| 60 | Temu | shopping marketplace | ad_pullback | 2025-04-11 | US | App Store rank | No. 69 (previously top 10); downloads -62% per SimilarWeb | rank | miss | [CNBC](https://www.cnbc.com/2025/04/16/temu-cuts-us-ad-spend-drops-in-app-store-rank-after-trump-tariffs-.html) | Read |
+| 61 | Shein | fashion marketplace | ad_pullback | 2025-04-11 | US | App Store rank | No. 42, down from No. 15 the previous month | rank | miss | [CNBC](https://www.cnbc.com/2025/04/16/temu-cuts-us-ad-spend-drops-in-app-store-rank-after-trump-tariffs-.html) | Read |
+| 62 | Netflix | streaming | ad_tier_launch | 2022-11-03 | Global | app downloads | about flat over 17 months | other | flat | [Appfigures](https://appfigures.com/resources/insights/20240816?f=4) | Read |
+| 63 | Paramount+ | streaming | oscar_event | 2023-01-24 | US | downloads | +80% | other | hit | [Business of Apps (search summary)](https://businessofapps.com/?p=85303) | Snippet |
+| 64 | Threads | social app | product_launch | 2023-07-06 | Global | installs on launch day | 40 million | absolute | hit | [Sensor Tower blog](https://sensortower.com/blog/threads-historic-launch-decline-download-insights) | Read |
+| 65 | Quibi | streaming | product_launch | 2020-04-06 | US | launch-day downloads | over 300,000; No. 3 App Store | absolute | hit | [TechCrunch](https://techcrunch.com/2020/04/07/quibi-gains-300k-launch-day-downloads-hits-no-3-on-app-store) | Read |
+| 66 | Quibi | streaming | product_launch | 2020-04-06 | US | iPhone App Store rank | No. 4 on launch day; out of top 50 about a week later | rank | miss | [TechCrunch](https://techcrunch.com/?p=2019625) | Read |
+| 67 | Peacock | streaming | product_launch | 2020-07-15 | US | downloads, first 6 days | about 1.5 million; No. 1 iPhone App Store | absolute | hit | [TechCrunch](https://techcrunch.com/?p=2019625) | Read |
+| 68 | Peacock | streaming | product_launch | 2020-07-15 | US | iPhone non-game App Store rank | No. 1 at launch; No. 26 by July 21 | rank | miss | [TechCrunch](https://techcrunch.com/?p=2019625) | Read |
+| 69 | HBO Max | streaming | product_launch | 2020-05-27 | US | first-time installs, first 2 weeks | about 1.7M vs about 246K for HBO Now in prior 14 days | other | hit | [Sensor Tower blog](https://sensortower.com/blog/hbo-max-downloads-first-two-weeks) | Read |
+| 70 | Disney+ | streaming | product_launch | 2019-11-12 | US/Canada/Netherlands | downloads, day 1 | 3.2 million | absolute | hit | [TheWrap](https://thewrap.com/disney-plus-downloads-first-day) | Read |
+| 71 | Clubhouse | social audio | product_launch | 2021-04 | Global | monthly installs | April 922,000 vs March 2.7M (-66%) | month_over_month | miss | [9to5Mac](https://9to5mac.com/2021/05/03/clubhouse-downloads-plummet-to-900000-in-april-as-competition-grows/) | Read |
+| 72 | BeReal | social app | product_launch | 2022-10 | Global | monthly download growth | -13% | month_over_month | miss | [Sensor Tower blog](https://sensortower.com/blog/bereal-data-snapshot) | Read |
+| 73 | BeReal | social app | product_launch | 2022-11 | Global | monthly download growth | -39% | month_over_month | miss | [Sensor Tower blog](https://sensortower.com/blog/bereal-data-snapshot) | Read |
+| 74 | BeReal | social app | product_launch | 2022-12 | Global | monthly download growth | -29% | month_over_month | miss | [Sensor Tower blog](https://sensortower.com/blog/bereal-data-snapshot) | Read |
+| 75 | Truth Social | social app | product_launch | 2022-02-21 | US iOS | weekly installs | 872,000 launch week; about 60,000/week in March (-93%) | other | miss | [TheWrap](https://www.thewrap.com/trump-truth-social-app-93-drop-signups-traffic) | Read |
+| 76 | Bluesky | social app | market_entry | 2024-11-13 | US/Global | sign-ups in 24 hours | over 1 million; No. 1 free app | absolute | hit | [TechCrunch](https://techcrunch.com/2024/11/14/bluesky-says-1-million-people-signed-up-for-the-platform-in-last-24-hours) | Read |
+| 77 | Bluesky | social app | market_entry | 2024-08 | Global | daily downloads | about 2,000/day before summer to over 400,000/day | other | hit | [Appfigures](https://appfigures.com/resources/insights/20241122/amp?f=5) | Read |
+| 78 | Bluesky | social app | market_entry | 2023-07-02 | Global | daily downloads | about 2K/day to about 116K in one day | other | hit | [Appfigures](https://appfigures.com/resources/insights/20230929/3-bluesky-just-hit-2000000-app-downloads) | Read |
+| 79 | Grok (xAI) | AI app | product_launch | 2025-07-09 | Global iOS | daily downloads | 52,000 to 197,000 (+279%) | prior_day | hit | [TechCrunch](https://techcrunch.com/2025/07/21/groks-ai-companions-drove-downloads-but-its-latest-model-is-the-one-making-money) | Read |
+| 80 | Gemini | AI app | product_launch | 2025-09-01 | Global/US | downloads, half month | Sept so far 12.6M vs Aug 8.7M (+45%) | month_over_month | hit | [TechCrunch](https://techcrunch.com/2025/09/16/gemini-tops-the-app-store-thanks-to-new-ai-image-model-nano-banana/) | Read |
+| 81 | ChatGPT | AI app | product_launch | 2025-03 | Global | incremental downloads, 28 days | about 12 million | other | hit | [Appfigures](https://app.appfigures.com/resources/insights/image-model-updates-drive-more-ai-app-downloads) | Read |
+| 82 | Sora (OpenAI) | AI app | product_launch | 2025-10-01 | US/Canada iOS | first-week iOS downloads | about 627,000 vs ChatGPT first week about 606,000 | other | hit | [TechCrunch](https://techcrunch.com/2025/10/08/soras-downloads-in-its-first-week-was-nearly-as-big-as-chatgpts-launch/) | Read |
+| 83 | Sora (OpenAI) | AI app | product_launch | 2025-12 | Global | monthly downloads | Dec -32% MoM | month_over_month | miss | [TechCrunch](https://www.techcrunch.com/2026/01/29/openais-sora-app-is-struggling-after-its-stellar-launch/) | Read |
+| 84 | Sora (OpenAI) | AI app | product_launch | 2026-01 | Global | monthly downloads | Jan 1.2M installs (-45% MoM); US rank No. 101 | month_over_month | miss | [TechCrunch](https://www.techcrunch.com/2026/01/29/openais-sora-app-is-struggling-after-its-stellar-launch/) | Read |
+| 85 | Temu | shopping marketplace | ad_pullback | 2024-03 | US | estimated daily downloads | 165K/day to 72K/day (-56%) | other | miss | [Appfigures](https://appfigures.com/resources/insights/20240329/5-temu-relaxing-ad-spend-in-the-us-pushed-a-different-shopping-app-to-the-top) | Read |
+| 86 | Pop Mart | retail app | product_launch | 2025-04-23 | US | App Store rank | peak 7th overall; out of top 25 a week later | rank | miss | [SCMP (search summary)](https://www.scmp.com/tech/tech-trends/article/3308203/labubu-toymaker-pop-mart-latest-chinese-app-go-viral-us) | Snippet |
 
-## Launch-time inputs: what we actually have
-- **Available now:** brand, category, event type, date, market. Spend and celebrity for the three McDonald's campaigns. Ad-impression share for Meta Muse (up to 50% of Meta's own daily ad impressions, 9/14-9/27). The message of Claude's ad, per Appfigures' summary.
-- **Missing for nearly every event:** the creative itself (video, script, length, call to action), pre-event spend, and audience or channel split. These must come from material dated before each event, such as the ad video and press releases. Not collected yet.
+## Launch-time inputs we have
+Brand, category, event type, date, market for every row. Spend, celebrity or call-to-action for a minority (McDonald's campaigns, Peacock Olympics 2021, Meta Muse, Temu 2024 spots, Perplexity's contest). The ad creative itself is not collected for almost any row.
 
 ## Searched and not found
-- Luckin Coffee, Pop Mart, TikTok Shop US entry: no usable download figures.
-- Temu / Shein Europe and Japan first-month figures; Brazil downloads (only ad spend found).
-- Super Bowl LIX (2025) brand lifts: Sensor Tower's report is gated.
-- Crypto.com 2022 and Adweek's one-month figures: no numbers (paywall).
-- Super Bowl 2021 other brands (Mercari, Fiverr, Reddit, DoorDash): no download figures.
-
-## Next steps
-1. Add launch-time creative inputs for the 33 events from pre-event material only.
-2. Add 15-25 more events, prioritizing misses, and drop or flag Snippet rows.
-3. Pick one comparable outcome (for example 7-day installs vs prior 28-day average) and keep only events where it can be computed.
+- Super Bowl 2019 and 2020: no sourced per-brand download figures. 2021: only Vroom, Robinhood and a betting-category total (+74% weekly). Fiverr, Reddit, Klarna, Mercari, Indeed, DoorDash and Uber Eats named, no download figures.
+- Super Bowl 2025: Sensor Tower's report is gated; no brand-level figures beyond qualitative notes (ChatGPT, Gemini) and Fetch's teaser (100%+, no baseline).
+- Oscars ads, Thanksgiving-game ads, billboard stunts, celebrity campaigns outside McDonald's: no download data.
+- TikTok Shop US launch, Luckin Coffee US launch, Shein or Temu entering Japan or Australia, Uber Eats or DoorDash entries: no download figures.
+- Dropped for a missing date: ESPN Tournament Challenge (+947% WoW, year not confirmed). Dropped as not downloads or rank: Threads DAU decline, Grok companion revenue, Temu Brazil ad spend, Pop Mart traffic, Starfield Steam players, Nike MAUs.
+- Pages blocked (HTTP 403 or paywall): Variety, Appfigures main domain (one URL), SCMP, eMarketer, AdNews, PetaPixel, Business of Apps.

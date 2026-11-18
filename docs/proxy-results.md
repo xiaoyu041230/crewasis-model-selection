@@ -1,60 +1,62 @@
-# Proxy run results (2026-11-17)
+# Proxy screen results, expanded list (2026-11-18)
 
-**PROXY, NOT FOR MODEL SELECTION. Nothing here says which candidate is better.**
+**PROXY SCREEN, NOT MODEL SELECTION. Verdict under the pre-fixed protocol: INCONCLUSIVE. No winner can be named.**
 
-Command: `PYTHONPATH=src python3 -m crewasis.proxy_eval docs/proxy-event-list.csv`
+Rules: `docs/proxy-protocol.md` (fixed before this run; clarifications logged there). Data: `docs/proxy-event-list.csv` (86 events, 46 eligible). Command: `PYTHONPATH=src python3 -m crewasis.proxy_eval docs/proxy-event-list.csv`.
 
-What was run: baselines R0-R2 and the offline stand-ins for A (ridge on text) and B (retrieval + boosting). C and D were NOT run (no real LLM access; a mock would be meaningless).
-How events became rows: n=1, y=1 for a hit, y=0 for a miss or flat; 1 row (Crypto.com, no figure) dropped. Features are launch-time only (category, event type, market, year, brand, creative note where one exists). The reported lift is never an input.
+Run: baselines R0-R2 and offline stand-ins for A (ridge on text) and B (retrieval + boosting). C and D were not run (no real LLM). All models scored raw, default settings, no tuning.
 
 ## Output
 ```
-PROXY RUN: 32 events, 4 non-hits, 28 hits. Not for model selection.
+PROXY SCREEN. 86 events listed, 46 eligible under the protocol; 37 hits (lift >= +10%), 9 non-hits.
+Not for model selection. C and D not run (no real LLM). Models A and B are offline stand-ins.
 
-Always-predict-hit accuracy: 0.875 
+Eligibility by baseline: {'prior_week': 25, 'month_over_month': 9, 'prior_day': 7, '30_days_before': 5}
+Always-predict-hit accuracy (all eligible): 0.804 
 
-Forward-in-time availability of misses:
-  test_year  test_rows  train_rows_before  train_misses_before  test_misses
-      2020          2                  0                    0            0
-      2021          3                  2                    0            0
-      2022         12                  5                    0            0
-      2023          3                 17                    0            0
-      2024          8                 20                    0            4
-      2025          2                 28                    4            0
-      2026          2                 30                    4            0 
+Rolling-origin years:
+  test_year  test_rows  test_nonhits  train_rows  train_nonhits  scored
+      2020          1             0           0              0   False
+      2021          6             1           1              0   False
+      2022         15             3           7              1   False
+      2023          3             0          22              4    True
+      2024         15             3          25              4    True
+      2025          4             1          40              7    True
+      2026          2             1          44              8    True 
 
-Leave-one-EVENT-out (optimistic: other events of the same game stay in training)
-        log_loss  brier  auc_hit_vs_miss  rho_30_days_before  rho_prior_week  rho_prior_day
-R0         0.413  0.117            0.000              -0.866             NaN            NaN
-R1         0.386  0.112            0.357              -0.866          -0.570         -0.316
-R2         0.321  0.100            0.821              -0.600          -0.099          1.000
-A          0.454  0.138            0.839              -0.600          -0.108          1.000
-B          0.495  0.157            0.562              -0.900          -0.464          0.800
-R0+cal     0.377  0.109            0.000              -0.866             NaN            NaN
-R1+cal     0.357  0.108            0.464              -0.894          -0.792         -0.316
-R2+cal     0.314  0.107            0.884              -0.100          -0.086          1.000
-A+cal      0.411  0.133            0.848              -0.600           0.011          1.000
-B+cal      0.834  0.178            0.616              -0.300           0.244          0.800 
+Pooled test rows: 24, non-hits: 5, scored years: 4
+    log_loss  ll_lo  ll_hi  brier    auc
+R0     0.517  0.196  0.755  0.167  0.511
+R1     0.561  0.115  0.763  0.146  0.637
+R2     0.572  0.220  0.724  0.172  0.658
+A      0.498  0.371  0.589  0.159  0.611
+B      0.524  0.356  0.697  0.171  0.711 
 
-Leave-one-YEAR-out (uses future years: not deployable)
-        log_loss  brier  auc_hit_vs_miss  rho_prior_week  rho_prior_day
-R0         1.865  0.147            0.071          -0.180         -0.632
-R1         1.858  0.148            0.071          -0.233         -0.800
-R2         1.869  0.151            0.071          -0.022         -0.200
-A          2.028  0.208            0.071          -0.095         -0.400
-B          2.002  0.198            0.071          -0.428         -0.400
-R0+cal     1.972  0.192            0.071          -0.180         -0.632
-R1+cal     1.968  0.197            0.071          -0.233         -0.800
-R2+cal     1.942  0.189            0.071           0.147         -0.200
-A+cal      1.976  0.198            0.071          -0.153         -0.400
-B+cal      2.007  0.204            0.071          -0.138         -0.400 
+Best by log loss: A. Paired difference (best minus other), 95% cluster-bootstrap interval:
+  A - R0: -0.019  [-0.270, +0.223]
+  A - R1: -0.063  [-0.237, +0.260]
+  A - R2: -0.074  [-0.167, +0.152]
+  A - B: -0.025  [-0.136, +0.031]
 
+VERDICT: INCONCLUSIVE: 4 scored year(s) (need 3) and 5 scored non-hits (need 20). 
+
+Spearman (predicted hit probability vs reported lift), groups with >= 8 rows:
+   baseline model  n  spearman
+prior_week    R0 11    -0.070
+prior_week    R1 11     0.057
+prior_week    R2 11    -0.175
+prior_week     A 11    -0.055
+prior_week     B 11     0.046
 ```
 
 ## How to read it
-- **All 4 non-hits are Super Bowl 2024 events** (Pluto TV, Snapchat, Etsy, Opendoor). Holding out that year leaves no misses to learn from (see the forward table: no misses before 2025), so AUC there is about 0.07 for every model, which is just "nothing to learn".
-- **Leave-one-event-out AUC (0.82-0.88 for R2 and A) is not evidence.** The other 2024 events stay in training and the year token identifies the game, so the model memorizes "2024 is the bad year". With only 4 misses, one event moves AUC a lot.
-- **R0 AUC of 0.000 is an artifact** of leave-one-out averaging (holding out a miss raises the mean of the rest).
-- **Spearman columns use 4-11 points** and mix events from one game; treat them as noise. They compare predicted hit probability with reported lift inside one baseline type.
-- **Always predicting "hit" is right 87.5% of the time**, which beats the log loss of most models.
-- **Forward-in-time evaluation is impossible for misses**: before 2025, no miss exists.
+- **The protocol's own gate stops the claim.** It needs at least 20 scored non-hits; the scored years contain 5. So the verdict is inconclusive whatever the numbers say.
+- **A has the lowest log loss, but its advantage is inside the noise.** Every paired interval against another model includes zero, and the baseline R0 (always the training hit rate) is within 0.02 of it.
+- **AUCs of 0.5 to 0.7 rest on 5 non-hits.** One event changes them a lot.
+- **Spearman is about zero for every model** in the only group large enough (prior-week, 11 events).
+- **Only 46 of 86 events are eligible.** The rest were excluded mechanically: no comparable baseline (peer apps, absolute counts, year over year, ranks), a metric that is not downloads or rank, a Snippet source, or no parseable percentage.
+- **Non-hits are partly launch fade** (Clubhouse, BeReal, Sora) and not ad lift. A model can score on them by learning "product launch means decline".
+- **Clusters are correlated** (same game, same year); intervals are optimistic.
+
+## What would change this
+Fewer than 20 scored non-hits means more events where an ad did not lift downloads, on a comparable baseline, with pre-event creative information. Public sources rarely publish those. Real labeled rows (`docs/minimum-data-request.md`) are the way to a real comparison.
