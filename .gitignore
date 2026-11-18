@@ -1,7 +1,8 @@
 # Raw data, papers and internal specs stay out of git
 data/*
 !data/README.md
-*.csv
+# CSVs in data/ are already ignored above; docs/ CSVs hold public data only
+/*.csv
 *.pdf
 *.docx
 .DS_Store
