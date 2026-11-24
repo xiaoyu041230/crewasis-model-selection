@@ -1,3 +1,6 @@
+__pycache__/
+.venv/
+*.npz
 # Raw data, papers and internal specs stay out of git
 data/*
 !data/README.md

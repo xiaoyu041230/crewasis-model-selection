@@ -1,51 +1,55 @@
-# CREWASIS model selection: four candidates from research papers
+# Crewasis entry response challenger
 
-Goal: choose among four prediction approaches on one shared task. At launch, predict the 14-day exposure-attributed purchase rate (0 to 1) per record.
+Train a small neural ensemble to estimate first-flight purchase probability per exposure. It combines fixed text vectors with consumer, company, market, company–market relation, and entry strategy features. The network learns selling-point × relation and price × purchasing-power interactions. It treats estimates as conditional predictions.
 
-## Status (2026-11-13)
-- Design: done. See `docs/four-candidate-design.md`.
-- Models run: none. All example numbers are illustrative.
-- Blocker: no real labels (exposure count and 14-day attributed purchases). Public data cannot supply them.
+The default evaluator runs the neural challenger. The original candidates and flat CSV workflow remain available with `--legacy`. See the [original model-selection notes](docs/original-model-selection.md) for their design.
 
-## Candidates
-| | Approach | Source paper |
-|---|---|---|
-| A | Fine-tuned LLM text regression | Generative Brand Choice |
-| B | Similar-case retrieval + gradient boosting | Image-Based Similarity for Demand Forecasting |
-| C | Fine-tuned GPT imitating respondents | Using LLMs for Market Research |
-| D | LLM consumer-group persona + calibration | Twin-2K-500 |
+## Run the synthetic demo
 
-Demand Estimation with Text and Image Data is not a candidate (needs competitor choice sets); only its embedding idea is kept as a baseline.
+Use Python 3.12 with the versions in [requirements.txt](requirements.txt).
 
-## Next
-1. Get a small real batch from a customer/partner: `docs/minimum-data-request.md`.
-2. Run label-matching checks, then see which holdout tests are possible.
-3. Run the four candidates under identical splits and metrics.
-
-## Not in this repo
-Raw data, paper PDFs, the internal spec and the video list CSV (see `.gitignore`).
-
-## Code (`src/crewasis/`)
-
-Shared pipeline plus the four candidates and reference baselines. Python 3 with numpy, pandas, scikit-learn, scipy only.
-
-```bash
-python3 -m unittest discover -s tests
-PYTHONPATH=src python3 -m crewasis.run_eval --synthetic --mock-llm
-PYTHONPATH=src python3 -m crewasis.run_eval --csv data/rows.csv   # real rows, schema in schema.py
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export PYTHONPATH=src
+python -m crewasis.run_eval --synthetic
+work=$(mktemp -d)
+python -m crewasis demo "$work"
+python -m crewasis.run_eval --train "$work/train.jsonl" \
+  --validation "$work/validation.jsonl" --test "$work/test.jsonl" \
+  --output "$work/model.npz" --holdout entry --steps 25
+python -m crewasis predict --model "$work/model.npz" \
+  --rows "$work/options.jsonl" --compare
 ```
 
-| Piece | File | Status |
-|---|---|---|
-| Row schema, leakage check (`as_of <= launch_date`) | `schema.py` | built, tested |
-| Metrics: log loss, Brier, ECE, MAE (pp), pairwise | `metrics.py` | built, tested |
-| Splits: entry-grouped folds, label-lag time split | `splits.py` | built, tested |
-| Shared calibration (Platt), reported before and after | `calibration.py` | built |
-| Baselines R0 mean, R1 structured logit, R2 embedding-PCA-logit | `models.py` | built, run on synthetic data |
-| A text regression on logit(r) | `candidates/a_text_regression.py` | **stand-in** (ridge on TF-IDF), not the LoRA LLM |
-| B retrieval + boosting | `candidates/b_retrieval_gbm.py` | **stand-in** (text embeddings, sklearn boosting instead of CatBoost / image embeddings) |
-| C respondent-imitating LLM | `candidates/c_respondent_llm.py` | pipeline written; fine-tuning not run, no real LLM call made |
-| D persona LLM + calibration | `candidates/d_persona_llm.py` | pipeline written; no real LLM call made |
-| LLM backends | `llm.py` | `MockLLM` tested; OpenAI / Anthropic backends written, never run |
+The demo vectors and labels are synthetic. The CLI prints JSON. The model checkpoint stores preprocessing, weights, dispersion if fitted, training diagnostics, split fingerprints, package versions, and the Git revision when available. Prediction validates the embedding contract against the checkpoint. Identical features yield identical point estimates under the same checkpoint and numerical runtime. Company, market, entry, and experiment IDs are excluded from the numerical features.
 
-**Not evidence yet.** All runs so far use synthetic data with a planted structure, and C/D use a mock LLM whose numbers are meaningless. No real model comparison has been made. Real selection still needs labeled rows (see `docs/minimum-data-request.md`). The 33-event proxy list has no n or y and is not loaded by this pipeline.
+## Use measured data
+
+Write one JSON object per line in the shape emitted by `demo`. Join source tables to each aggregate row before running the CLI.
+
+| Inputs | Fields and handling |
+| --- | --- |
+| Identity | `entry_id`, `company_id`, `market_id`, `concept_id`, `segment_id`, `launch_date` |
+| Text | `text_embedding` from a frozen model and `encoder_version` identifying its revision, pooling, and truncation. Use one stable encoder per checkpoint. Generate vectors outside the CLI. A zero vector flags missing text. |
+| Consumer | `consumer.concept_attr` with three human-confirmed attributes, `need_profile` with two values, `price_sensitivity`, `segment_budget_index` |
+| Company | `company.category`, `positioning_vector` with three values, `portfolio_breadth`, `origin`, `scale_proxy` |
+| Market | `market.language`, `region`, `demand_index`, `competition_hhi`, `competitor_price_median`, `competitor_price_iqr`, `channel_mix`, `purchasing_power_index`, `ad_cost_index`, optional `as_of` |
+| Relation | `relations` records keyed by company and market with optional `segment_id`. Each usable record has `as_of`, `measurement_date`, and `measurement_source`. Values include `local_awareness`, `local_trust`, `channel_coverage`, `tenure_months`, and `existing_customer_share`. The latest eligible segment record takes priority over the latest eligible market record. |
+| Strategy | `strategy.launch_price`, `rel_price_own`, `localization_score`, `plan_channel_mix`, `plan_freq`, `plan_reach`. The model computes competitor-relative price from the local market median. Both channel vectors share the same three-channel ordering. |
+| Labels | `experiment_id` (null for observational rows), `arm`, `channel`, `window_start`, `window_end`, `unit: "exposure"`, `window_complete: true`, `attribution_window_days`, `n_exposures`, `n_conversions`, and `randomization_valid: false` for a known broken experiment. |
+
+Use ISO dates. Keep one attribution window per model and supply exposures and purchases from completed windows. Plan features should reflect the inputs available at launch. Missing and unseen feature values are flagged. `--compare` requires rows labeled `option: "A"` or `"B"` and one `segment_share` per segment. Shares must sum to one within each option. The CLI computes segment-weighted rates and the difference within each ensemble member before averaging. A `scenario` object can override relation inputs for sensitivity analysis and the supplied overrides are echoed in the prediction.
+
+## Evaluate
+
+Supply disjoint train, validation, and test files. Choose `--holdout concept|company|entry|market|time` for the claim under study. The CLI rejects shared entry and experiment IDs, shared holdout entities, and near-duplicate vectors with identical attributes across files. The time audit also requires outcome windows to precede the next split. For larger datasets the near-duplicate check should move to a blocked or indexed implementation.
+
+The train report uses the original evaluator’s exposure-weighted log loss, Brier score, MAE in percentage points, and quantile ECE. It also reports fixed reliability bins. Run `python -m crewasis ablate --help` for a fixed-split comparison from consumer inputs through the interaction model. It reports paired cluster-bootstrap differences for log loss and Brier. The test split should be reserved for the final evaluation once feature and encoder choices are fixed.
+
+## Prototype scope
+
+The CPU implementation uses NumPy and SciPy L-BFGS with a weight penalty and validation checkpoint selection. The prototype uses two affine-free normalization layers and GELU. It derives the input width from the actual vocabularies and flags. The companion spec's AdamW/dropout grid, local transfer calibration, encoder selection, ranking and experiment-effect metrics, and conformal evaluation remain pending. The automatic likelihood rule is a Pearson residual screen using row count for normalization, with manual binomial and beta-binomial options. It is a heuristic because the penalized network's effective degrees of freedom are unknown.
+
+Prediction returns point estimates and `interval_kind: "none"` with `coverage_status: "not_evaluated"`. Real campaigns and the referenced companion Tech Spec are needed for contract reconciliation and calibration. The challenger status makes no claim about accuracy, transfer, or deployment readiness.

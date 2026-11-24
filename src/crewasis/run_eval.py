@@ -1,12 +1,11 @@
-"""Evaluate all models under the same folds, weights, calibration and metrics.
-
-    PYTHONPATH=src python -m crewasis.run_eval --synthetic
-    PYTHONPATH=src python -m crewasis.run_eval --csv data/rows.csv
-
-Each model is reported raw and after the shared calibration step. Candidates C and D run only
-with --mock-llm (plumbing check); a real backend must be passed in code.
-"""
+"""Evaluate the neural challenger or rerun the original candidate comparison."""
 import argparse
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+from .__main__ import cli as neural_cli
+from .demo import generate
 
 import numpy as np
 import pandas as pd
@@ -60,14 +59,47 @@ def main():
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--mock-llm", action="store_true")
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--legacy", action="store_true", help="run the original candidate comparison")
+    for name in ("train", "validation", "test", "output"):
+        ap.add_argument(f"--{name}", help="neural split path or output checkpoint")
+    ap.add_argument("--holdout", choices=("concept", "company", "entry", "market", "time"), default="entry")
+    ap.add_argument("--steps", type=int, help="maximum optimizer steps per member")
+    ap.add_argument("--seeds", type=int, default=5, help="number of neural ensemble members")
     a = ap.parse_args()
+    if a.csv or a.legacy or a.mock_llm:
+        if any((a.train, a.validation, a.test, a.output)) or bool(a.csv) == a.synthetic:
+            ap.error("legacy evaluation requires exactly one of --csv or --synthetic")
+        return legacy_main(a)
+
+    def run_neural(train, validation, test, output, steps):
+        return neural_cli([
+            "train", "--train", str(train), "--validation", str(validation),
+            "--test", str(test), "--output", str(output), "--holdout", a.holdout,
+            "--steps", str(steps), "--seeds", str(a.seeds),
+        ])
+
+    if a.synthetic:
+        if any((a.train, a.validation, a.test)):
+            ap.error("--synthetic already supplies all three splits")
+        if a.holdout not in ("concept", "entry"):
+            ap.error("synthetic splits support concept and entry holdouts")
+        with TemporaryDirectory(prefix="crewasis-eval-") as temporary:
+            path = Path(temporary)
+            generate(path)
+            print("Synthetic data for pipeline verification only.", file=sys.stderr)
+            return run_neural(path / "train.jsonl", path / "validation.jsonl", path / "test.jsonl",
+                              a.output or path / "model.npz", 25 if a.steps is None else a.steps)
+    if not all((a.train, a.validation, a.test, a.output)):
+        ap.error("pass --synthetic or supply --train, --validation, --test, and --output")
+    return run_neural(a.train, a.validation, a.test, a.output, 200 if a.steps is None else a.steps)
+
+
+def legacy_main(a):
     if a.synthetic:
         df = make_synthetic()
         print("SYNTHETIC DATA: plumbing check only, not evidence about any model.")
     elif a.csv:
         df = load_rows(a.csv)
-    else:
-        ap.error("pass --csv or --synthetic")
     llm = respondents = personas = None
     if a.mock_llm:
         llm = MockLLM()
@@ -82,4 +114,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
